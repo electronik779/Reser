@@ -19,7 +19,7 @@ namespace Reser.maui
         List<string> linesTitles1 = new List<string> { "Уровень в УР, Z", "Давление в деривации, Hд" };
         List<string> linesTitles2 = new List<string> { "Расход турбинных водоводов, Qт", "Расход деривации, Qд" };
 
-        List<string> AxisTitles1 = new List<string> { "Время, с", "м" };
+        List<string> AxisTitles1 = new List<string> { "Время, с", "м (относительно бьефа)" };
         List<string> AxisTitles2 = new List<string> { "Время, с", "м³/с" };
 
         // Страница с проектом и помощью
