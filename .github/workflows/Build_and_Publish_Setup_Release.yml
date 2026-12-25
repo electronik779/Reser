@@ -100,13 +100,21 @@ jobs:
         with:
           name: windows-universal-installer
           path: Reser-setup-universal/Setup_Reser_${{ inputs.release_tag }}_Win.exe
-
-  build-macos:
+          
+build-macos:
     if: inputs.build_macos == true
-    runs-on: macos-15-intel
+    runs-on: macos-15 # ARM64-раннер с полноценным Xcode 26.x и меньшей очередью
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      - name: Select Xcode 26.x
+        run: |
+          XCODE_26=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1)
+          if [ -n "$XCODE_26" ]; then
+            echo "Switching to $XCODE_26"
+            sudo xcode-select --switch "$XCODE_26"
+          fi
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
@@ -116,7 +124,7 @@ jobs:
       - name: Install MAUI Workload
         run: |
           sudo rm -rf /Users/runner/.dotnet/sdk-manifests/11.*
-          dotnet workload install maui --version 10.0.100
+          dotnet workload install maui --version 10.0.401
 
       - name: Create Dummy License File (macOS)
         run: touch "MIT License.txt"
@@ -132,8 +140,7 @@ jobs:
               -p:SolutionDir="../" \
               -p:CreatePackage=true \
               -p:PublishTrimmed=true \
-              -p:PublishSingleFile=false \
-              -p:ValidateXcodeVersion=false
+              -p:PublishSingleFile=false
           done
 
       - name: Create Universal MacOS App Bundle
