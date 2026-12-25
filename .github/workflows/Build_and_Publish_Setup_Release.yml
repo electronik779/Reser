@@ -132,7 +132,8 @@ jobs:
               -p:SolutionDir="../" \
               -p:CreatePackage=true \
               -p:PublishTrimmed=true \
-              -p:PublishSingleFile=false
+              -p:PublishSingleFile=false \
+              -p:ValidateXcodeVersion=false
           done
 
       - name: Create Universal MacOS App Bundle
