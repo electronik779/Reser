@@ -331,7 +331,8 @@
                         <!-- === СТРОКА 0 (ЗАГОЛОВКИ) === -->
                         <Grid Grid.Row="0" Grid.Column="0" 
                               Style="{StaticResource GridTableStyle}" >
-                            <Label Text="Максимум Hд, м" 
+                            <Label x:Name="FirstSecondLable"
+                                   Text="Максимум Hд, м" 
                                    Style="{StaticResource GridTableLabelStyle}"/>
                         </Grid>
 
