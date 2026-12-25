@@ -101,7 +101,7 @@ jobs:
           name: windows-universal-installer
           path: Reser-setup-universal/Setup_Reser_${{ inputs.release_tag }}_Win.exe
           
-build-macos:
+  build-macos:
     if: inputs.build_macos == true
     runs-on: macos-15 # ARM64-раннер с полноценным Xcode 26.x и меньшей очередью
     steps:
