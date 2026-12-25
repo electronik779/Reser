@@ -124,7 +124,7 @@ jobs:
       - name: Install MAUI Workload
         run: |
           sudo rm -rf /Users/runner/.dotnet/sdk-manifests/11.*
-          dotnet workload install maui --version 10.0.401
+          dotnet workload install maui --version 10.0.202
 
       - name: Create Dummy License File (macOS)
         run: touch "MIT License.txt"
