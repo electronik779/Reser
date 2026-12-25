@@ -108,6 +108,18 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Select Xcode 26.x
+        run: |
+          ls -la /Applications | grep Xcode
+          XCODE_26=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1)
+          if [ -n "$XCODE_26" ]; then
+            echo "Switching to $XCODE_26"
+            sudo xcode-select --switch "$XCODE_26"
+          else
+            echo "Xcode 26.x not found, keeping default:"
+            xcode-select -p
+          fi
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
