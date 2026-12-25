@@ -19,7 +19,7 @@ namespace Reser.maui
         List<string> linesTitles1 = new List<string> { "Уровень в УР, Z", "Давление в деривации, Hд" };
         List<string> linesTitles2 = new List<string> { "Расход турбинных водоводов, Qт", "Расход деривации, Qд" };
 
-        List<string> AxisTitles1 = new List<string> { "Время, с", "м" };
+        List<string> AxisTitles1 = new List<string> { "Время, с", "м (относительно бьефа)" };
         List<string> AxisTitles2 = new List<string> { "Время, с", "м³/с" };
 
         // Страница с проектом и помощью
@@ -334,8 +334,8 @@ namespace Reser.maui
             try
             {
                 double time = 0.0;
-                double diversionPressureFirstMaximum = 0;
-                double diversionPressureSecondMaximum = 0;
+                double diversionPressureFirstExtremum = 0;
+                double diversionPressureSecondExtremum = 0;
                 double diversionPressureMaximum = 0;
                 double diversionPressureMinimum = 0;
                 double surgeTankElevationMaximum = 0;
@@ -417,10 +417,14 @@ namespace Reser.maui
 
                 // Определяем минимальный и максимальный уровень
                 int surgeTankElevationMaximumIndex = 0;
+                int surgeTankElevationMinimumIndex = 0;
                 for (int i = 0; i < stepsCount; i++)
                 {
                     if (resultData[i, 6] < surgeTankElevationMinimum)
+                    {
                         surgeTankElevationMinimum = resultData[i, 6];
+                        surgeTankElevationMinimumIndex = i;
+                    }
                     if (resultData[i, 6] > surgeTankElevationMaximum)
                     {
                         surgeTankElevationMaximum = resultData[i, 6];
@@ -442,53 +446,113 @@ namespace Reser.maui
                 Hd2.Text = "Мин.: " + Math.Round(diversionPressureMinimum, 2);
 
                 // Определяем первый и второй максимумы давления
-
-                // Ищем первый максимум
-                double DischargeLowMin = dischargeLow[1, 0];
-                double diversionPressureFirstMaximumTime = 0;
-                for (int i = 0; i < dischargeLowCount; i++)
-                {
-                    if (dischargeLow[1, i] < DischargeLowMin)
-                    {
-                        DischargeLowMin = dischargeLow[1, i];
-                        diversionPressureFirstMaximumTime = dischargeLow[0, i];
-                    }
-                }
-
-                double eps = 0.0001;
-                int diversionPressureFirstMaximumTimeIndex = 0;
-                for (int i = 0; i < stepsCount; i++)
-                {
-                    if (Math.Abs(resultData[i, 0] - diversionPressureFirstMaximumTime) < eps)
-                    {
-                        diversionPressureFirstMaximumTimeIndex = i;
-                        break;
-                    }
-                }
-                diversionPressureFirstMaximum = resultData[diversionPressureFirstMaximumTimeIndex, 7];
-                //Debug.WriteLine($"diversionPressureFirstMaximumTime = {diversionPressureFirstMaximumTime}, " +
-                //    $"diversionPressureFirstMaximumTimeIndex = {diversionPressureFirstMaximumTimeIndex}");
-
-                // Ищем второй максимум
-                diversionPressureSecondMaximum = resultData[surgeTankElevationMaximumIndex, 7];
-                if (diversionPressureFirstMaximum < diversionPressureSecondMaximum) 
-                    diversionPressureSecondMaximum = diversionPressureMaximum;
-
-                //Debug.WriteLine($"diversionPressureFirstMaximumTimeIndex= {diversionPressureFirstMaximumTimeIndex}, " +
-                //    $"surgeTankElevationMaximumIndex= {surgeTankElevationMaximumIndex}");
-
-                Hdm1.Text = "Первый: " + Math.Round(diversionPressureFirstMaximum, 2);
-                Hdm2.Text = "Второй: " + Math.Round(diversionPressureSecondMaximum, 2);
-
                 bool optimizationAdditionalResistance = false;
-                for (int i = 0; i < diversionPressureFirstMaximumTimeIndex; i++)
+                bool upstreamST = false;
+                if (dischargeLow[1, 0] > 0) { upstreamST = true; }
+
+                // Если верховой УР
+                if (upstreamST)
                 {
-                    if (resultData[i + 1, 7] > resultData[i, 7]) optimizationAdditionalResistance = true;
+                    // Ищем первый максимум
+                    double DischargeLowMin = dischargeLow[1, 0];
+                    double diversionPressureFirstMaximumTime = 0;
+                    for (int i = 0; i < dischargeLowCount; i++)
+                    {
+                        if (dischargeLow[1, i] < DischargeLowMin)
+                        {
+                            DischargeLowMin = dischargeLow[1, i];
+                            diversionPressureFirstMaximumTime = dischargeLow[0, i];
+                        }
+                    }
+
+                    double eps = 0.0001;
+                    int diversionPressureFirstExtremumTimeIndex = 0;
+                    for (int i = 0; i < stepsCount; i++)
+                    {
+                        if (Math.Abs(resultData[i, 0] - diversionPressureFirstMaximumTime) < eps)
+                        {
+                            diversionPressureFirstExtremumTimeIndex = i;
+                            break;
+                        }
+                    }
+                    diversionPressureFirstExtremum = resultData[diversionPressureFirstExtremumTimeIndex, 7];
+                    //Debug.WriteLine($"diversionPressureFirstMaximumTime = {diversionPressureFirstMaximumTime}, " +
+                    //    $"diversionPressureFirstExtremumTimeIndex = {diversionPressureFirstExtremumTimeIndex}");
+
+                    // Ищем второй максимум
+                    diversionPressureSecondExtremum = resultData[surgeTankElevationMaximumIndex, 7];
+                    if (diversionPressureFirstExtremum < diversionPressureSecondExtremum)
+                        diversionPressureSecondExtremum = diversionPressureMaximum;
+
+                    //Debug.WriteLine($"diversionPressureFirstExtremumTimeIndex= {diversionPressureFirstExtremumTimeIndex}, " +
+                    //    $"surgeTankElevationMaximumIndex= {surgeTankElevationMaximumIndex}");
+
+                    FirstSecondLable.Text = "Максимум Hд, м";
+                    Hdm1.Text = "Первый: " + Math.Round(diversionPressureFirstExtremum, 2);
+                    Hdm2.Text = "Второй: " + Math.Round(diversionPressureSecondExtremum, 2);
+
+                    for (int i = 0; i < diversionPressureFirstExtremumTimeIndex; i++)
+                    {
+                        if (resultData[i + 1, 7] > resultData[i, 7]) 
+                            optimizationAdditionalResistance = true;
+                    }
+                    if (!optimizationAdditionalResistance)
+                    {
+                        Hdm1.Text = "-";
+                        Hdm2.Text = "-";
+                    }
                 }
-                if(!optimizationAdditionalResistance)
-                { 
-                    Hdm1.Text = "-"; 
-                    Hdm2.Text = "-"; 
+
+                // Если низовой УР
+                else
+                {
+                    // Ищем первый минимум
+                    double DischargeLowMin = dischargeLow[1, 0];
+                    double diversionPressureFirstMinimumTime = 0;
+                    for (int i = 0; i < dischargeLowCount; i++)
+                    {
+                        if (dischargeLow[1, i] > DischargeLowMin)
+                        {
+                            DischargeLowMin = dischargeLow[1, i];
+                            diversionPressureFirstMinimumTime = dischargeLow[0, i];
+                        }
+                    }
+
+                    double eps = 0.0001;
+                    int diversionPressureFirstExtremumTimeIndex = 0;
+                    for (int i = 0; i < stepsCount; i++)
+                    {
+                        if (Math.Abs(resultData[i, 0] - diversionPressureFirstMinimumTime) < eps)
+                        {
+                            diversionPressureFirstExtremumTimeIndex = i;
+                            break;
+                        }
+                    }
+                    diversionPressureFirstExtremum = resultData[diversionPressureFirstExtremumTimeIndex, 7];
+                    //Debug.WriteLine($"diversionPressureFirstMaximumTime = {diversionPressureFirstMaximumTime}, " +
+                    //    $"diversionPressureFirstExtremumTimeIndex = {diversionPressureFirstExtremumTimeIndex}");
+
+                    // Ищем второй минимум
+                    diversionPressureSecondExtremum = resultData[surgeTankElevationMinimumIndex, 7];
+                    if (diversionPressureFirstExtremum > diversionPressureSecondExtremum)
+                        diversionPressureSecondExtremum = diversionPressureMinimum;
+
+                    //Debug.WriteLine($"diversionPressureFirstExtremumTimeIndex= {diversionPressureFirstExtremumTimeIndex}, " +
+                    //    $"surgeTankElevationMaximumIndex= {surgeTankElevationMaximumIndex}");
+
+                    FirstSecondLable.Text = "Минимум Hд, м";
+                    Hdm1.Text = "Первый: " + Math.Round(diversionPressureFirstExtremum, 2);
+                    Hdm2.Text = "Второй: " + Math.Round(diversionPressureSecondExtremum, 2);
+
+                    for (int i = 0; i < diversionPressureFirstExtremumTimeIndex; i++)
+                    {
+                        if (resultData[i + 1, 7] < resultData[i, 7]) optimizationAdditionalResistance = true;
+                    }
+                    if (!optimizationAdditionalResistance)
+                    {
+                        Hdm1.Text = "-";
+                        Hdm2.Text = "-";
+                    }
                 }
             }
             catch (Exception ex)
