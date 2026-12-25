@@ -122,7 +122,7 @@ jobs:
 
       - name: Install MAUI Workload
         run: |
-          dotnet workload install maui
+          dotnet workload install maui --version 26.5.10318
           dotnet workload install maccatalyst
 
       - name: Create Dummy License File (macOS)
